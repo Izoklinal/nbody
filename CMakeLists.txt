@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.20)
+project(nbody)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(raylib REQUIRED)
+
+add_executable(nbody src/main.cpp)
+
+target_link_libraries(nbody PRIVATE raylib opengl32 gdi32 winmm)
+
+set_target_properties(nbody PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}"
+)
