@@ -1,3 +1,13 @@
+/*
+
+The next steps:
+- Process particle collisions
+- Try to add walls
+- Add constraints
+- Test gravity
+
+*/
+
 #include <iostream>
 #include <vector>
 #include "raylib.h"
@@ -20,10 +30,10 @@ int main() {
     cam.zoom = 1.0f;
     
     vector<Particle> particles{};
-    for (size_t i = 0; i < 1; i++)
+    for (size_t i = 0; i < 2; i++)
     {
         Particle a{};
-        a.pos = vec2<float>{30.f + i*60, 50.f + i * 10.f};
+        a.pos = vec2<float>{50.f + i*60, 50.f + i * 10.f};
         a.mass = 10.0f;
         a.radius = 20.0f;
         particles.push_back(a);
@@ -40,7 +50,6 @@ int main() {
             {
                 DrawCircle(a.pos.x, a.pos.y, a.radius, GREEN);
             }
-            
         }
         EndMode2D();
         EndDrawing();
@@ -50,6 +59,18 @@ int main() {
             a.apply_force({ 0.f, 9.81f*FRAME_TIME});
             a.step_physics();
             a.process_walls(width, height);
+        }
+
+        for (size_t i = 0; i < particles.size(); i++)
+        {
+            Particle a = particles[i];
+            for (size_t j = i + 1; j < particles.size(); j++)
+            {
+                Particle b = particles[j];
+                if (a.pos.distance(b.pos) > a.radius + b.radius) continue;
+
+                
+            }
         }
     }
 

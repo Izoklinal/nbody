@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 
 namespace vmath {
 
@@ -86,6 +87,27 @@ struct vec2
 
     vec2 operator*(T a) {
         return vec2{ this->x * a, this->y * a };
+    }
+
+    // other operations
+    T magnitude_sqr() {
+        return this->x*this->x + this->y*this->y;
+    }
+
+    T magnitude() {
+        return sqrt(magnitude_sqr());
+    }
+
+    T distance(vec2 a) {
+        return (*this - a).magnitude();
+    }
+
+    T radian() {
+        return atan2(this->y, this->x);
+    }
+
+    T angle() {
+        return this->radian() * 180 / 3.1415926;
     }
 };
 
