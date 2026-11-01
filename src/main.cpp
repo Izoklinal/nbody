@@ -1,82 +1,55 @@
 #include <iostream>
+#include <vector>
 #include "raylib.h"
 #include "include/vmath.hpp"
+#include "include/particle.hpp"
 
 using namespace vmath;
+using namespace std;
 
-#define FRAME_TIME 1.f/60.f
+#define FRAME_TIME 1.f/60.f*10.f
 
 Camera2D cam = {0};
 
-class Particle {
-public:
-    vec2<float> pos;
-    vec2<float> acc;
-    vec2<float> vel;
-    vec2<float> force;
-    float mass;
-    float radius;
-
-    void clear_force() {
-        this->force.null();
-    }
-
-    void clear_acc() {
-        this->acc.null();
-    }
-
-    void clear_frame_physics() {
-        clear_force();
-        clear_acc();
-    }
-
-    void apply_force(vec2<float> force) {
-        this->force += force;
-    }
-
-    void force_to_acc() {
-        this->acc += force / mass;
-    }
-
-    void acc_to_vel() {
-        this->vel += this->acc;
-    }
-
-    void update_pos() {
-        this->pos += this->vel;
-    }
-};
+const int width = 800;
+const int height = 600;
 
 int main() {
-    InitWindow(800, 600, "N-Body in C++");
+    InitWindow(width, height, "N-Body in C++");
     SetTargetFPS(60);
     cam.zoom = 1.0f;
     
-    Particle a{};
-    a.pos = vec2<float>{400.f, 30.f};
-    a.mass = 10.0f;
-    a.radius = 20.0f;
+    vector<Particle> particles{};
+    for (size_t i = 0; i < 1; i++)
+    {
+        Particle a{};
+        a.pos = vec2<float>{30.f + i*60, 50.f + i * 10.f};
+        a.mass = 10.0f;
+        a.radius = 20.0f;
+        particles.push_back(a);
+    }
+
+    particles[0].apply_force({50.f, 50.f});
 
     while(!WindowShouldClose()) {
         BeginDrawing();
         BeginMode2D(cam);
         {
             ClearBackground(BLACK);
-            DrawCircle(400.f, 30.f, a.radius, GRAY);
-            DrawCircle(a.pos.x, a.pos.y, a.radius, RED);
+            for (auto& a : particles)
+            {
+                DrawCircle(a.pos.x, a.pos.y, a.radius, GREEN);
+            }
+            
         }
         EndMode2D();
         EndDrawing();
 
-        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
-        a.force_to_acc();
-        a.acc_to_vel();
-        a.update_pos();
-        a.clear_frame_physics();
-
-        if (a.pos.y + a.radius >= 600) {
-            a.vel.y *= -1;
-            a.pos.y = 600.f - a.radius;
+        for (auto& a : particles)
+        {
+            a.apply_force({ 0.f, 9.81f*FRAME_TIME});
+            a.step_physics();
+            a.process_walls(width, height);
         }
     }
 

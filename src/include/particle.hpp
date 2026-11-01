@@ -1,0 +1,25 @@
+#pragma once
+
+#include "vmath.hpp"
+
+using namespace vmath;
+
+class Particle {
+public:
+    vec2<float> pos;
+    vec2<float> acc;
+    vec2<float> vel;
+    vec2<float> force;
+    float mass;
+    float radius;
+
+    void clear_force();
+    void clear_acc();
+    void clear_frame_physics();
+    void apply_force(vec2<float> force);
+    void force_to_acc();
+    void acc_to_vel();
+    void update_pos();
+    void step_physics();
+    void process_walls(int width, int height);
+};
