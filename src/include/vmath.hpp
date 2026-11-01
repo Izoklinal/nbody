@@ -1,5 +1,6 @@
 #pragma once
 #include <cmath>
+#include <iostream>
 
 namespace vmath {
 
@@ -108,6 +109,25 @@ struct vec2
 
     T angle() {
         return this->radian() * 180 / 3.1415926;
+    }
+
+    T dot(vec2 a) {
+        return this->x*a.x + this->y*a.y;
+    }
+
+    void normalize() {
+        T mag = this->magnitude();
+        *this /= mag;
+    }
+
+    vec2 normalized() {
+        T mag = this->magnitude();
+        return *this / mag;
+    }
+
+    vec2 reflect(vec2 axis) {
+        axis.normalize();
+        return axis * (this->dot(axis)*2) - *this;
     }
 };
 

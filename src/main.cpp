@@ -69,7 +69,11 @@ int main() {
                 Particle b = particles[j];
                 if (a.pos.distance(b.pos) > a.radius + b.radius) continue;
 
-                
+                // b relative to a
+                vec2<float> b_rel2_a = b.pos - a.pos;
+                vec2<float> reflected = b_rel2_a.reflect(a.vel);
+                a.vel = reflected;
+                a.apply_force(reflected.normalized() * 200.f);
             }
         }
     }
