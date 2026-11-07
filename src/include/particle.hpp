@@ -1,6 +1,7 @@
 #pragma once
 
 #include "vmath.hpp"
+#include "raylib.h"
 
 using namespace vmath;
 
@@ -12,6 +13,7 @@ public:
     vec2<float> force;
     float mass;
     float radius;
+    Color color;
 
     void clear_force();
     void clear_acc();

@@ -111,8 +111,45 @@ struct vec2
         return this->radian() * 180 / 3.1415926;
     }
 
+    void left_normal() {
+        T temp = this->x;
+        this->x = -this->y;
+        this->y = temp;
+    }
+
+    vec2 left_normalized() {
+        return vec2{ -this->y, this->x };
+    }
+
+    void right_normal() {
+        T temp = this->x;
+        this->x = this->y;
+        this->y = -temp;
+    }
+    
+    vec2 right_normalized() {
+        return vec2{ this->y, -this->x };
+    }
+
     T dot(vec2 a) {
         return this->x*a.x + this->y*a.y;
+    }
+
+    T cross(vec2 a) {
+        return this->y*a.x - this->x*a.y;
+    }
+
+    void rotate(float rad) {
+        vec2 angle = vec2{ cos(rad), sin(rad) };
+        T x = this->dot(angle);
+        T y = this->cross(angle);
+        this->x = x;
+        this->y = y;
+    }
+
+    vec2 rotated(float rad) {
+        vec2 angle = vec2{ cos(rad), sin(rad) };
+        return vec2{ this->dot(angle), this->cross(angle) };
     }
 
     void normalize() {
