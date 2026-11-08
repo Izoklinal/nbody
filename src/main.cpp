@@ -39,11 +39,12 @@ int main() {
         a.pos = vec2<float>{50.f + i*60, 50.f + i * 10.f};
         a.mass = 10.0f;
         a.radius = 20.0f;
-        a.color = colors[i%5];
+        a.color = colors[0];
         particles.push_back(a);
     }
 
     particles[0].apply_force({50.f, 50.f});
+    particles[0].color = RED;
 
     while(!WindowShouldClose()) {
         BeginDrawing();
@@ -67,16 +68,19 @@ int main() {
                 Particle *b = &particles[j];
                 float distance = a->pos.distance(b->pos);
                 if (distance > a->radius + b->radius) continue;
-
+                float d_distance = (a->radius + b->radius - distance)/2.f;
+                
                 vec2<float> b_to_a = b->pos - a->pos;
+                a->pos += a->vel.normalized() * -1 * d_distance;
                 vec2<float> a_reflected = b_to_a
-                    .reflect(a->vel)
-                    .normalized();
+                .reflect(a->vel)
+                .normalized();
                 a_reflected *= a->vel.magnitude();
                 a->vel.x = a_reflected.x;
                 a->vel.y = a_reflected.y;
                 
                 vec2<float> a_to_b = a->pos - b->pos;
+                b->pos += b->vel.normalized() * -1 * d_distance;
                 vec2<float> b_reflected = a_to_b
                 .reflect(b->vel)
                 .normalized();
