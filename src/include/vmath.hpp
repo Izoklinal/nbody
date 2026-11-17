@@ -13,6 +13,11 @@ struct vec2
         this->x = 0;
         this->y = 0;
     }
+
+    void operator=(vec2 a) {
+        this->x = a.x;
+        this->y = a.y;
+    }
     
     // addition
     void operator+=(vec2 a) {
@@ -165,6 +170,15 @@ struct vec2
     vec2 reflect(vec2 axis) {
         axis.normalize();
         return axis * (this->dot(axis)*2) - *this;
+    }
+
+    void lerp(vec2 dest, float t) {
+        this += dest * t;
+    }
+
+    vec2 lerp(vec2 start, vec2 dest, float t) {
+        start += dest * t;
+        return start;
     }
 };
 
