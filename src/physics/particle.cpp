@@ -39,6 +39,9 @@ void Particle::step_physics() {
 void Particle::process_walls(int width, int height) {
     if (this->pos.y + this->radius >= height) {
         this->vel.y *= -1;
+        // we should calculate new position depending on
+        // how the given forces would change because of 
+        // collision.
         this->pos.y = height - this->radius;
     }
 

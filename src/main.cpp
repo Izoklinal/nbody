@@ -35,20 +35,20 @@ int main() {
     cam.zoom = 1.0f;
     bool isPaused = false;
 
-    Color colors[5] = { GREEN, RED, BLUE, YELLOW, WHITE };
+    Particle p1{0};
+    p1.pos = { 300, 100 };
+    p1.color = RED;
+    p1.mass = 1;
+    p1.radius = 20;
+    p1.apply_force({ 4, 10 });
+    particles.push_back(p1);
     
-    for (size_t i = 0; i < 10; i++)
-    {
-        Particle a{};
-        a.pos = vec2<float>{50.f + i*60, 50.f + i * 10.f};
-        a.mass = 10.0f;
-        a.radius = 20.0f;
-        a.color = colors[0];
-        particles.push_back(a);
-    }
-
-    particles[0].apply_force({50.f, 50.f});
-    particles[0].color = RED;
+    Particle p2{0};
+    p2.pos = { 400, 400 };
+    p2.color = BLUE;
+    p2.mass = 1;
+    p2.radius = 20;
+    particles.push_back(p2);
 
     while(!WindowShouldClose()) {
         BeginDrawing();
@@ -58,6 +58,8 @@ int main() {
             for (auto& a : particles)
             {
                 DrawCircle(a.pos.x, a.pos.y, a.radius, a.color);
+                vec2<float> dir = a.vel * 3;
+                DrawLine(a.pos.x, a.pos.y, a.pos.x + dir.x, a.pos.y + dir.y, WHITE);
             }
         }
         EndMode2D();
@@ -92,40 +94,20 @@ void do_physics() {
 
             float distance = a->pos.distance(b->pos);
             float min_distance = a->radius + b->radius;
-            if (distance >= min_distance) continue;
-            
-            vec2<float> ab = b->pos - a->pos;
-            vec2<float> a_vel_direction = ab.reflect(a->vel).normalized();
-            a->vel = a_vel_direction * a->vel.magnitude();
-            
-            vec2<float> ba = a->pos - b->pos;
-            vec2<float> b_vel_direction = ba.reflect(b->vel).normalized();
-            b->vel = b_vel_direction * b->vel.magnitude();
-            
-            // float overlap = min_distance - distance;
-            // float half_overlap = overlap*0.5f;
+            if (distance > min_distance) continue;
 
-            // float direction = ab.x > 0 ? -1 : 1;
-            
-            // ab.normalize();
-            // float a_dot = ab.dot(a_vel_direction);
-            // float a_cross = ab.cross(a_vel_direction);
-            // float a_x = half_overlap*direction;
-            // vec2<float> a_shift = a_vel_direction * (sqrt(pow(a_x, 2)+pow((a_x*a_cross)/a_dot, 2)));
-            // a->pos += a_shift;
-            
-            // ba.normalize();
-            // float b_dot = ba.dot(b_vel_direction);
-            // float b_cross = ba.cross(b_vel_direction);
-            // float b_x = a_x * -1;
-            // vec2<float> b_shift = b_vel_direction * (sqrt(pow(b_x, 2)+pow((b_x*b_cross)/b_dot, 2)));
-            // b->pos += b_shift;
+            float overlap = min_distance - distance;
+
+            vec2<float> a_pos = a->pos + (a->vel.normalized()*overlap * -0.5);
+            vec2<float> ab = (b->pos - a->pos).normalized();
+            a->vel = a->vel.reflect(ab) * -1;
+            break;
         }
     }
     
     for (auto& a : particles)
     {
-        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        // a.apply_force({ 0.f, 9.81f*FRAME_TIME});
         a.step_physics();
         a.process_walls(width, height);
     }
