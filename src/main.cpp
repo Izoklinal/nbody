@@ -1,11 +1,9 @@
 /*
-
-The next steps:
-- Process particle collisions
-- Try to add walls
-- Add constraints
-- Test gravity
-
+TODO:
+- Figure out why both t's can be < 0 or > 1
+- Fix the wall collision
+- Add step back to controlls
+- Test on atleast 10 particles if everythings okay
 */
 
 #include <iostream>
@@ -18,7 +16,7 @@ The next steps:
 using namespace vmath;
 using namespace std;
 
-#define FRAME_TIME 1.f/60.f*10.f
+#define FRAME_TIME 1/60*2.5
 
 void do_physics();
 
@@ -35,20 +33,17 @@ int main() {
     cam.zoom = 1.0f;
     bool isPaused = false;
 
-    Particle p1{0};
-    p1.pos = { 300, 100 };
-    p1.color = RED;
-    p1.mass = 1;
-    p1.radius = 20;
-    p1.apply_force({ 4, 10 });
-    particles.push_back(p1);
-    
-    Particle p2{0};
-    p2.pos = { 400, 400 };
-    p2.color = BLUE;
-    p2.mass = 1;
-    p2.radius = 20;
-    particles.push_back(p2);
+    for (int i = 0; i < 2; i++)
+    {
+        Particle p{0};
+        p.pos = { 30 + (float)i * 150, 30 + (float)i * 5 };
+        p.color = RED;
+        p.mass = 1;
+        p.radius = 20;
+        particles.push_back(p);
+    }
+    particles[0].apply_force({ 10, 0});
+    particles[0].color = BLUE;
 
     while(!WindowShouldClose()) {
         BeginDrawing();
@@ -87,27 +82,52 @@ int main() {
 void do_physics() {
     for (size_t i = 0; i < particles.size(); i++)
     {
-        Particle *a = &particles[i];
+        Particle *a_part = &particles[i];
         for (size_t j = i + 1; j < particles.size(); j++)
         {
-            Particle *b = &particles[j];
+            Particle *b_part = &particles[j];
 
-            float distance = a->pos.distance(b->pos);
-            float min_distance = a->radius + b->radius;
-            if (distance > min_distance) continue;
+            float distance = a_part->pos.distance(b_part->pos);
+            float r = a_part->radius + b_part->radius;
+            if (distance > r) continue;
 
-            float overlap = min_distance - distance;
+            // finding position of collision
+            a_part->pos -= a_part->vel;
+            b_part->pos -= b_part->vel;
 
-            vec2<float> a_pos = a->pos + (a->vel.normalized()*overlap * -0.5);
-            vec2<float> ab = (b->pos - a->pos).normalized();
-            a->vel = a->vel.reflect(ab) * -1;
-            break;
+            vec2<float> d_pos = b_part->pos - a_part->pos;
+            vec2<float> d_vel = b_part->vel - a_part->vel;
+
+            float a = d_vel.x*d_vel.x + d_vel.y*d_vel.y;
+            float b = 2*(d_pos.x*d_vel.x + d_pos.y*d_vel.y);
+            float c = d_pos.x*d_pos.x + d_pos.y*d_pos.y - r*r;
+
+            float d = b*b - 4*a*c;
+            float d_sqrt = sqrt(d);
+
+            float t = (-b - d_sqrt) / (2*a);
+            if (t < 0 || t > 1) {
+                t = (-b + d_sqrt) / (2*a);
+            }
+
+            std::cout << t << "\n";
+
+            a_part->pos += a_part->vel * t;
+            b_part->pos += b_part->vel * t;
+
+            // colliding
+            vec2<float> ab = (d_pos).normalized();
+            a_part->vel = a_part->vel.reflect(ab) * -1;
+            b_part->vel = b_part->vel.reflect(ab);
+
+            a_part->pos += a_part->vel * (1 - t);
+            b_part->pos += b_part->vel * (1 - t);
         }
     }
     
     for (auto& a : particles)
     {
-        // a.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
         a.step_physics();
         a.process_walls(width, height);
     }
