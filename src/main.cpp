@@ -1,6 +1,7 @@
 /*
 TODO:
 - Figure out why both t's can be < 0 or > 1
+- Process mass and impulse
 - Fix the wall collision
 - Add step back to controlls
 - Test on atleast 10 particles if everythings okay
@@ -80,6 +81,13 @@ int main() {
 }
 
 void do_physics() {
+    for (auto& a : particles)
+    {
+        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        a.step_physics();
+        a.process_walls(width, height);
+    }
+    
     for (size_t i = 0; i < particles.size(); i++)
     {
         Particle *a_part = &particles[i];
@@ -123,12 +131,5 @@ void do_physics() {
             a_part->pos += a_part->vel * (1 - t);
             b_part->pos += b_part->vel * (1 - t);
         }
-    }
-    
-    for (auto& a : particles)
-    {
-        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
-        a.step_physics();
-        a.process_walls(width, height);
     }
 }
