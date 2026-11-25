@@ -108,6 +108,10 @@ struct vec2
         return (*this - a).magnitude();
     }
 
+    T direction(vec2 a) {
+        return (*this - a).normalized();
+    }
+
     T radian() {
         return atan2(this->y, this->x);
     }
@@ -173,7 +177,7 @@ struct vec2
     }
 
     void lerp(vec2 dest, float t) {
-        this += dest * t;
+        *this += (dest * t);
     }
 
     vec2 lerp(vec2 start, vec2 dest, float t) {

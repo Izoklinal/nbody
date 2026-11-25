@@ -8,6 +8,7 @@ TODO:
 */
 
 #include <iostream>
+#include <print>
 #include <vector>
 #include <cstdlib>
 #include "raylib.h"
@@ -45,6 +46,7 @@ int main() {
     }
     particles[0].apply_force({ 10, 0});
     particles[0].color = BLUE;
+    particles[0].mass = 2;
 
     while(!WindowShouldClose()) {
         BeginDrawing();
@@ -113,23 +115,35 @@ void do_physics() {
             float d = b*b - 4*a*c;
             float d_sqrt = sqrt(d);
 
-            float t = (-b - d_sqrt) / (2*a);
+            float t1 = (-b - d_sqrt) / (2*a); 
+            float t2 = (-b + d_sqrt) / (2*a); 
+
+            float t = t1;
             if (t < 0 || t > 1) {
-                t = (-b + d_sqrt) / (2*a);
+                t = t2;
             }
-
-            std::cout << t << "\n";
-
-            a_part->pos += a_part->vel * t;
-            b_part->pos += b_part->vel * t;
+            
+            a_part->pos.lerp(a_part->vel, t);
+            b_part->pos.lerp(b_part->vel, t);
+            // std::cout << "t1: " << t1 << "\tt2: " << t2 << "\tt: " << t << "\n";
 
             // colliding
-            vec2<float> ab = (d_pos).normalized();
-            a_part->vel = a_part->vel.reflect(ab) * -1;
-            b_part->vel = b_part->vel.reflect(ab);
+            vec2<float> a_raw_vel = b_part->vel * (b_part->mass / a_part->mass);
+            vec2<float> b_raw_vel = a_part->vel * (a_part->mass / b_part->mass);
 
-            a_part->pos += a_part->vel * (1 - t);
-            b_part->pos += b_part->vel * (1 - t);
+            a_part->vel = a_raw_vel;
+            b_part->vel = b_raw_vel;
+
+            // std::println("a.x: {}, a.y: {}\tb.x: {}, b.y: {}", a_part->vel.x, a_part->vel.y, b_part->vel.x, b_part->vel.y);
+
+            a_part->pos.lerp(a_part->vel, 1-t);
+            b_part->pos.lerp(b_part->vel, 1-t);
+
+            // vec2<float> ab = (d_pos).normalized();
+            // a_part->vel = a_part->vel.reflect(ab) * -1;
+            // ab *= -1;
+            // b_part->vel = b_part->vel.reflect(ab) * -1;
+            
         }
     }
 }

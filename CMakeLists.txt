@@ -5,7 +5,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
 endif()
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(raylib REQUIRED)
@@ -15,7 +15,13 @@ add_executable(nbody
     src/physics/particle.cpp
 )
 
-target_link_libraries(nbody PRIVATE raylib opengl32 gdi32 winmm)
+target_link_libraries(nbody PRIVATE 
+    raylib 
+    opengl32 
+    gdi32 
+    winmm
+    stdc++exp
+)
 
 set_target_properties(nbody PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}"
