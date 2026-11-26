@@ -38,7 +38,7 @@ int main() {
     for (int i = 0; i < 2; i++)
     {
         Particle p{0};
-        p.pos = { 30 + (float)i * 150, 30 + (float)i * 5 };
+        p.pos = { 30 + (float)i * 300, 30 };
         p.color = RED;
         p.mass = 1;
         p.radius = 20;
@@ -125,16 +125,24 @@ void do_physics() {
             
             a_part->pos.lerp(a_part->vel, t);
             b_part->pos.lerp(b_part->vel, t);
-            // std::cout << "t1: " << t1 << "\tt2: " << t2 << "\tt: " << t << "\n";
 
             // colliding
             vec2<float> a_raw_vel = b_part->vel * (b_part->mass / a_part->mass);
             vec2<float> b_raw_vel = a_part->vel * (a_part->mass / b_part->mass);
+            
+            vec2<float> direction_ab = a_part->pos.direction(b_part->pos);
 
-            a_part->vel = a_raw_vel;
-            b_part->vel = b_raw_vel;
+            float avel_b_dot = a_raw_vel.normalized().dot(direction_ab);
+            direction_ab *= -1;
+            float bvel_a_dot = b_raw_vel.normalized().dot(direction_ab);
 
-            // std::println("a.x: {}, a.y: {}\tb.x: {}, b.y: {}", a_part->vel.x, a_part->vel.y, b_part->vel.x, b_part->vel.y);
+            float a_raw_vel_mag = a_raw_vel.magnitude();
+            float b_raw_vel_mag = b_raw_vel.magnitude();
+            
+            direction_ab *= -1;
+            a_part->vel += (direction_ab * (a_raw_vel_mag * avel_b_dot));
+            direction_ab *= -1;
+            b_part->vel += (direction_ab * (b_raw_vel_mag * bvel_a_dot));
 
             a_part->pos.lerp(a_part->vel, 1-t);
             b_part->pos.lerp(b_part->vel, 1-t);

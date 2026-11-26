@@ -108,8 +108,8 @@ struct vec2
         return (*this - a).magnitude();
     }
 
-    T direction(vec2 a) {
-        return (*this - a).normalized();
+    vec2 direction(vec2 a) {
+        return (a - *this).normalized();
     }
 
     T radian() {
