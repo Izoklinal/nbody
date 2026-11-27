@@ -144,6 +144,10 @@ struct vec2
         return this->x*a.x + this->y*a.y;
     }
 
+    static T dot(vec2 a, vec2 b) {
+        return a.x*b.x + a.y*b.y;
+    }
+
     T cross(vec2 a) {
         return this->y*a.x - this->x*a.y;
     }

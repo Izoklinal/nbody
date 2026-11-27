@@ -35,19 +35,22 @@ int main() {
     cam.zoom = 1.0f;
     bool isPaused = false;
 
-    for (int i = 0; i < 2; i++)
-    {
-        Particle p{0};
-        p.pos = { 30 + (float)i * 300, 30 };
-        p.color = RED;
-        p.mass = 1;
-        p.radius = 20;
-        particles.push_back(p);
-    }
-    particles[0].apply_force({ 10, 0});
-    particles[0].color = BLUE;
-    particles[0].mass = 2;
-
+    Particle p1{0};
+    p1.pos = { 100, 100 };
+    p1.color = RED;
+    p1.mass = 1;
+    p1.radius = 20;
+    p1.apply_force({ 5, 0 });
+    particles.push_back(p1);
+    
+    Particle p2{0};
+    p2.pos = { 500, 100 };
+    p2.color = GREEN;
+    p2.mass = 1;
+    p2.radius = 20;
+    // p2.apply_force({ -5, 0 });
+    particles.push_back(p2);
+    
     while(!WindowShouldClose()) {
         BeginDrawing();
         BeginMode2D(cam);
@@ -85,7 +88,7 @@ int main() {
 void do_physics() {
     for (auto& a : particles)
     {
-        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        // a.apply_force({ 0.f, 9.81f*FRAME_TIME});
         a.step_physics();
         a.process_walls(width, height);
     }
@@ -127,25 +130,57 @@ void do_physics() {
             b_part->pos.lerp(b_part->vel, t);
 
             // colliding
-            vec2<float> a_raw_vel = b_part->vel * (b_part->mass / a_part->mass);
-            vec2<float> b_raw_vel = a_part->vel * (a_part->mass / b_part->mass);
+
+            float m = a_part->mass + b_part->mass;
+            vec2<float> p = a_part->vel*a_part->mass + b_part->vel*b_part->mass;
+
+            vec2<float> pa = p * (b_part->mass / m);
+            vec2<float> pb = p - pa;
+
+            vec2<float> d_va = pa / a_part->mass;
+            vec2<float> d_vb = pb / b_part->mass;
+
+            vec2<float> ab = b_part->pos - a_part->pos;
+            vec2<float> ba = a_part->pos - b_part->pos;
+
+            // float 
+            float ab_avel_dot = vec2<float>::dot(ab, a_part->vel);
+            float ba_bvel_dot = vec2<float>::dot(ba, b_part->vel);
+
+            if (ab_avel_dot > 0) {
+                d_va *= -1;
+            }
+
+            if (ba_bvel_dot > 0) {
+                d_vb *= -1;
+            }
+
+            a_part->vel += d_va;
+            b_part->vel += d_vb;
+
+            //////////////////////
+
+            // vec2<float> a_raw_vel = b_part->vel * (b_part->mass / a_part->mass);
+            // vec2<float> b_raw_vel = a_part->vel * (a_part->mass / b_part->mass);
             
-            vec2<float> direction_ab = a_part->pos.direction(b_part->pos);
+            // vec2<float> direction_ab = a_part->pos.direction(b_part->pos);
 
-            float avel_b_dot = a_raw_vel.normalized().dot(direction_ab);
-            direction_ab *= -1;
-            float bvel_a_dot = b_raw_vel.normalized().dot(direction_ab);
+            // float avel_b_dot = a_raw_vel.normalized().dot(direction_ab);
+            // direction_ab *= -1;
+            // float bvel_a_dot = b_raw_vel.normalized().dot(direction_ab);
 
-            float a_raw_vel_mag = a_raw_vel.magnitude();
-            float b_raw_vel_mag = b_raw_vel.magnitude();
+            // float a_raw_vel_mag = a_raw_vel.magnitude();
+            // float b_raw_vel_mag = b_raw_vel.magnitude();
             
-            direction_ab *= -1;
-            a_part->vel += (direction_ab * (a_raw_vel_mag * avel_b_dot));
-            direction_ab *= -1;
-            b_part->vel += (direction_ab * (b_raw_vel_mag * bvel_a_dot));
+            // direction_ab *= -1;
+            // a_part->vel += (direction_ab * (a_raw_vel_mag * avel_b_dot));
+            // direction_ab *= -1;
+            // b_part->vel += (direction_ab * (b_raw_vel_mag * bvel_a_dot));
 
-            a_part->pos.lerp(a_part->vel, 1-t);
-            b_part->pos.lerp(b_part->vel, 1-t);
+            // a_part->pos.lerp(a_part->vel, 1-t);
+            // b_part->pos.lerp(b_part->vel, 1-t);
+
+            ///////////////////
 
             // vec2<float> ab = (d_pos).normalized();
             // a_part->vel = a_part->vel.reflect(ab) * -1;
