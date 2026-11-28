@@ -38,11 +38,14 @@ void Particle::step_physics() {
 
 void Particle::process_walls(int width, int height) {
     if (this->pos.y + this->radius >= height) {
+        this->pos -= this->vel;
+        float distance = height - (this->pos.y + this->radius);
+        float path_before = (this->vel.normalized() * distance).magnitude();
+        float whole_path = this->vel.magnitude();
+        float t = path_before / whole_path;
+        this->pos.lerp(this->vel, t);
         this->vel.y *= -1;
-        // we should calculate new position depending on
-        // how the given forces would change because of 
-        // collision.
-        this->pos.y = height - this->radius;
+        this->pos.lerp(this->vel, (1 - t));
     }
 
     if (this->pos.y - this->radius <= 0) {

@@ -1,7 +1,6 @@
 /*
 TODO:
 - Figure out why both t's can be < 0 or > 1
-- Process mass and impulse
 - Fix the wall collision
 - Add step back to controlls
 - Test on atleast 10 particles if everythings okay
@@ -35,41 +34,52 @@ int main() {
     InitWindow(width, height, "N-Body in C++");
     SetTargetFPS(60);
     cam.zoom = 1.0f;
-    bool isPaused = false;
+    bool isPaused = true;
 
-    Particle p1{0};
-    p1.pos = { 100, 100 };
-    p1.color = RED;
-    p1.mass = 2;
-    p1.radius = 40;
-    p1.apply_force({ 10, 0 });
-    particles.push_back(p1);
-    
-    Particle p2{0};
-    p2.pos = { 500, 100 };
-    p2.color = GREEN;
-    p2.mass = 1;
-    p2.radius = 20;
-    p2.apply_force({ -20, 0 });
-    particles.push_back(p2);
+    float radius = 5;
+    for (float y = 0; y < 20; y++)
+    {
+        for (float x = 0; x < 30; x++)
+        {
+            Particle p{0};
+            p.pos = { 30 + y + x * radius*4, 30 + x + y * radius*4 };
+            p.color = RED;
+            p.mass = 2;
+            p.radius = radius;
+            particles.push_back(p);
+        }
+    }
+
+    particles[0].apply_force({ 50, 50 });
     
     while(!WindowShouldClose()) {
         BeginDrawing();
         BeginMode2D(cam);
         {
             ClearBackground(BLACK);
-            // float mom = 0;
+
+            float min = 0;
+            float max = 0;
             for (auto& a : particles)
             {
-                DrawCircle(a.pos.x, a.pos.y, a.radius, a.color);
-                vec2<float> dir = a.vel * 3;
-                DrawLine(a.pos.x, a.pos.y, a.pos.x + dir.x, a.pos.y + dir.y, WHITE);
+                float t = a.vel.magnitude();
+                if (t > max) {
+                    max = t;
+                }
 
-                // mom += (a.vel*a.mass).magnitude();
+                if (t < min) {
+                    min = t;
+                }
             }
 
-            // std::string message = std::format("Momentum: {:.2f}", mom);
-            // DrawText(message.c_str(), 20, 20, 30, RED);
+            for (auto& a : particles)
+            {
+                Color c = { 255, 0, 0, a.vel.magnitude()/max*255 };
+                DrawCircle(a.pos.x, a.pos.y, a.radius, c);
+                vec2<float> dir = a.vel * 1;
+                // DrawLine(a.pos.x, a.pos.y, a.pos.x + dir.x, a.pos.y + dir.y, WHITE);
+            }
+
         }
         EndMode2D();
 
@@ -96,28 +106,28 @@ int main() {
 void do_physics() {
     for (auto& a : particles)
     {
-        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        // a.apply_force({ 0.f, 9.81f*FRAME_TIME});
         a.step_physics();
         a.process_walls(width, height);
     }
     
     for (size_t i = 0; i < particles.size(); i++)
     {
-        Particle *a_part = &particles[i];
+        Particle *p_a = &particles[i];
         for (size_t j = i + 1; j < particles.size(); j++)
         {
-            Particle *b_part = &particles[j];
+            Particle *p_b = &particles[j];
 
-            float distance = a_part->pos.distance(b_part->pos);
-            float r = a_part->radius + b_part->radius;
+            float distance = p_a->pos.distance(p_b->pos);
+            float r = p_a->radius + p_b->radius;
             if (distance > r) continue;
 
             // finding position of collision
-            a_part->pos -= a_part->vel;
-            b_part->pos -= b_part->vel;
+            p_a->pos -= p_a->vel;
+            p_b->pos -= p_b->vel;
 
-            vec2<float> ab = b_part->pos - a_part->pos;
-            vec2<float> d_vel = b_part->vel - a_part->vel;
+            vec2<float> ab = p_b->pos - p_a->pos;
+            vec2<float> d_vel = p_b->vel - p_a->vel;
 
             float a = d_vel.x*d_vel.x + d_vel.y*d_vel.y;
             float b = 2*(ab.x*d_vel.x + ab.y*d_vel.y);
@@ -134,20 +144,20 @@ void do_physics() {
                 t = t2;
             }
             
-            a_part->pos.lerp(a_part->vel, t);
-            b_part->pos.lerp(b_part->vel, t);
+            p_a->pos.lerp(p_a->vel, t);
+            p_b->pos.lerp(p_b->vel, t);
 
             // colliding
             
             ab.normalize();
-            float v_rel = vec2<float>::dot((b_part->vel - a_part->vel), ab);
-            
-            float momentum = (-(1+E)*v_rel)/(1/a_part->mass + 1/b_part->mass);
-            a_part->vel -= ab * (momentum / a_part->mass);
-            b_part->vel += ab * (momentum / b_part->mass);
-            
-            a_part->pos.lerp(a_part->vel, (1 - t));
-            b_part->pos.lerp(b_part->vel, (1 - t));
+            float v_rel = vec2<float>::dot(p_b->vel - p_a->vel, ab);
+            float momentum = (-(1+E)*v_rel)/(1/p_a->mass + 1/p_b->mass);
+
+            p_a->vel -= ab * (momentum / p_a->mass);
+            p_b->vel += ab * (momentum / p_b->mass);
+
+            p_a->pos.lerp(p_a->vel, (1 - t));
+            p_b->pos.lerp(p_b->vel, (1 - t));
         }
     }
 }
