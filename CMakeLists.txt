@@ -12,7 +12,10 @@ find_package(raylib REQUIRED)
 
 add_executable(nbody 
     src/main.cpp
+    src/include/particle.hpp
     src/physics/particle.cpp
+    src/include/constraint.hpp
+    src/physics/constraint.cpp
 )
 
 target_link_libraries(nbody PRIVATE 

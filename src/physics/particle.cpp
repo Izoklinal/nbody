@@ -1,5 +1,7 @@
 #include "../include/particle.hpp"
 
+#define E 1.0f
+
 void Particle::clear_force() {
     this->force.null();
 }
@@ -62,4 +64,47 @@ void Particle::process_walls(int width, int height) {
         this->vel.x *= -1;
         this->pos.x = this->radius;
     }
+}
+
+bool Particle::resolve_collision(Particle *p_a, Particle *p_b) {
+    float distance = p_a->pos.distance(p_b->pos);
+    float r = p_a->radius + p_b->radius;
+    if (distance > r) return false;
+
+    // finding position of collision
+    p_a->pos -= p_a->vel;
+    p_b->pos -= p_b->vel;
+
+    vec2<float> ab = p_b->pos - p_a->pos;
+    vec2<float> d_vel = p_b->vel - p_a->vel;
+
+    float a = d_vel.x*d_vel.x + d_vel.y*d_vel.y;
+    float b = 2*(ab.x*d_vel.x + ab.y*d_vel.y);
+    float c = ab.x*ab.x + ab.y*ab.y - r*r;
+
+    float d = b*b - 4*a*c;
+    float d_sqrt = sqrt(d);
+
+    float t1 = (-b - d_sqrt) / (2*a); 
+    float t2 = (-b + d_sqrt) / (2*a); 
+
+    float t = t1;
+    if (t < 0 || t > 1) {
+        t = t2;
+    }
+    
+    p_a->pos.lerp(p_a->vel, t);
+    p_b->pos.lerp(p_b->vel, t);
+
+    // collision
+    ab.normalize();
+    float v_rel = vec2<float>::dot(p_b->vel - p_a->vel, ab);
+    float momentum = (-(1+E)*v_rel)/(1/p_a->mass + 1/p_b->mass);
+
+    p_a->vel -= ab * (momentum / p_a->mass);
+    p_b->vel += ab * (momentum / p_b->mass);
+
+    p_a->pos.lerp(p_a->vel, (1 - t));
+    p_b->pos.lerp(p_b->vel, (1 - t));
+    return true;
 }
