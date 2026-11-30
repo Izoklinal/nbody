@@ -27,6 +27,7 @@ const int width = 800;
 const int height = 600;
 
 vector<Particle> particles{};
+vector<Constraint> constraints{};
 
 int main() {
     InitWindow(width, height, "N-Body in C++");
@@ -46,7 +47,7 @@ int main() {
     Particle p1{0};
     p1.pos = { 200, 100 };
     p1.color = GREEN;
-    p1.mass = INFINITY;
+    p1.mass = 1;
     p1.radius = radius/2;
     particles.push_back(p1);
 
@@ -54,10 +55,11 @@ int main() {
     c.a = &particles[0];
     c.b = &particles[1];
     c.distance = 100;
-    c.strong = 1;
+    c.strong = 0.01;
+    constraints.push_back(c);
 
-    particles[0].constraint = &c;
-    particles[1].constraint = &c;
+    particles[0].constraint = &constraints[0];
+    particles[1].constraint = &constraints[0];
   
     while(!WindowShouldClose()) {
         BeginDrawing();
@@ -65,13 +67,12 @@ int main() {
         {
             ClearBackground(BLACK);
 
-            for (auto& a : particles)
-            {
+            for (auto& constr : constraints) {
+                DrawLine(constr.a->pos.x, constr.a->pos.y, constr.b->pos.x, constr.b->pos.y, RED);
+            }
+
+            for (auto& a : particles) {
                 DrawCircle(a.pos.x, a.pos.y, a.radius, a.color);
-                if (a.constraint != nullptr) {
-                    Particle *b = a.constraint->get_opposite(&a);
-                    DrawLine(a.pos.x, a.pos.y, b->pos.x, b->pos.y, RED);
-                }
             }
         }
         EndMode2D();
@@ -97,18 +98,25 @@ int main() {
 }
 
 void do_physics() {
-    for (auto& a : particles)
-    {
+    for (auto& c : constraints) {
+        vec2<float> ab = c.b->pos - c.a->pos;
+        float distance = ab.magnitude();
+        float shift = distance - c.distance;
+        vec2<float> f = ab.normalized() * shift * c.strong;
+        c.a->apply_force(f);
+        f *= -1;
+        c.b->apply_force(f);
+    }
+ 
+    for (auto& a : particles) {
         a.apply_force({ 0.f, 9.81f*FRAME_TIME});
         a.step_physics();
         a.process_walls(width, height);
     }
     
-    for (size_t i = 0; i < particles.size(); i++)
-    {
+    for (size_t i = 0; i < particles.size(); i++) {
         Particle *p_a = &particles[i];
-        for (size_t j = i + 1; j < particles.size(); j++)
-        {
+        for (size_t j = i + 1; j < particles.size(); j++) {
             Particle *p_b = &particles[j];
             Particle::resolve_collision(p_a, p_b);
         }
