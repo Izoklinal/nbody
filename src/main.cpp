@@ -35,6 +35,22 @@ int main() {
     cam.zoom = 1.0f;
     bool isPaused = !true;
 
+    // for (float y = 0; y < 10; y++)
+    // {
+    //     for (float x = 0; x < 10; x++)
+    //     {
+    //         Particle p1{0};
+    //         p1.pos = { 30 + y + x * 40, 30 + x + y * 40 };
+    //         p1.color = RED;
+    //         p1.mass = 2;
+    //         p1.radius = 10;
+    //         // p1.apply_force({10, 0});
+    //         particles.push_back(p1);
+    //     }
+        
+    // }
+    
+
     
     {
         float radius = 10;
@@ -72,41 +88,47 @@ int main() {
     {
         float strong = 1;
 
-        Constraint c1{0};
-        c1.a = &particles[0];
-        c1.b = &particles[1];
-        c1.distance = 100;
-        c1.strong = strong;
-        constraints.push_back(c1);
-        
-        Constraint c2{0};
-        c2.a = &particles[1];
-        c2.b = &particles[3];
-        c2.distance = 100;
-        c2.strong = strong;
-        constraints.push_back(c2);
-        
-        Constraint c3{0};
-        c3.a = &particles[3];
-        c3.b = &particles[2];
-        c3.distance = 100;
-        c3.strong = strong;
-        constraints.push_back(c3);
-        
-        Constraint c4{0};
-        c4.a = &particles[2];
-        c4.b = &particles[0];
-        c4.distance = 100;
-        c4.strong = strong;
-        constraints.push_back(c4);
-    }
+        Constraint c01{0};
+        c01.a = &particles[0];
+        c01.b = &particles[1];
+        c01.distance = 100;
+        c01.strong = strong;
+        constraints.push_back(c01);
 
-    {
-        particles[0].constraint = &constraints[0];
-        particles[2].constraint = &constraints[0];
-    
-        particles[2].constraint = &constraints[1];
-        particles[1].constraint = &constraints[1];
+        Constraint c03{0};
+        c03.a = &particles[0];
+        c03.b = &particles[3];
+        c03.distance = 141.42;
+        c03.strong = strong;
+        constraints.push_back(c03);
+        
+        Constraint c13{0};
+        c13.a = &particles[1];
+        c13.b = &particles[3];
+        c13.distance = 100;
+        c13.strong = strong;
+        constraints.push_back(c13);
+        
+        Constraint c12{0};
+        c12.a = &particles[1];
+        c12.b = &particles[2];
+        c12.distance = 141.42;
+        c12.strong = strong;
+        constraints.push_back(c12);
+        
+        Constraint c32{0};
+        c32.a = &particles[3];
+        c32.b = &particles[2];
+        c32.distance = 100;
+        c32.strong = strong;
+        constraints.push_back(c32);
+        
+        Constraint c20{0};
+        c20.a = &particles[2];
+        c20.b = &particles[0];
+        c20.distance = 100;
+        c20.strong = strong;
+        constraints.push_back(c20);
     }
   
     while(!WindowShouldClose()) {
@@ -157,7 +179,7 @@ void do_physics() {
     }
  
     for (auto& a : particles) {
-        // a.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
         a.step_physics();
         a.process_walls(width, height);
     }
