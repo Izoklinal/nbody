@@ -9,7 +9,9 @@ public:
     Particle *a;
     Particle *b;
     float distance;
-    float strong;
+    float resilience;
+    float damping;
 
     Particle* get_opposite(Particle *p);
+    void resolve();
 };
