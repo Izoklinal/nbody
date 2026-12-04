@@ -164,6 +164,7 @@ void do_physics() {
  
     for (auto& a : particles) {
         a.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
         a.step_physics();
         a.process_walls(width, height);
     }
