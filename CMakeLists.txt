@@ -16,6 +16,8 @@ add_executable(nbody
     src/physics/particle.cpp
     src/include/constraint.hpp
     src/physics/constraint.cpp
+    src/datasets/dataset_damp.cpp
+    src/include/datasets/dataset_damp.hpp
 )
 
 target_link_libraries(nbody PRIVATE 
