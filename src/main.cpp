@@ -2,6 +2,8 @@
 TODO:
 - Fix the wall collision
 - Come up with hash tables and improve simulation to handle at least 10k particles
+- Fix the velocity problem (sometimes velocity's too big)
+- Fix nan problem in collision resolver
 */
 
 #include <iostream>
@@ -10,6 +12,7 @@ TODO:
 #include <string>
 #include <cstdlib>
 #include "raylib.h"
+#include "include/globals.hpp"
 #include "include/vmath.hpp"
 #include "include/particle.hpp"
 #include "include/constraint.hpp"
@@ -36,9 +39,22 @@ int main() {
     cam.zoom = 1.0f;
     bool isPaused = !true;
     
-    DS_Damp dataset;
-    dataset.generate(&particles, &constraints);
-  
+    // DS_Damp dataset;
+    // dataset.generate(&particles, &constraints);
+
+    float radius = 4;
+    for (float y = 0; y < 37; y++) {
+        for (float x = 0; x < 50; x++) {
+            Particle p1{0};
+            p1.pos = { radius*2 + x*radius*4, radius*2 + y*radius*4 };
+            p1.color = RED;
+            p1.mass = 1;
+            p1.radius = radius;
+            particles.push_back(p1);
+        }
+    }
+
+    size_t particles_count = particles.size();
     while(!WindowShouldClose()) {
         BeginDrawing();
         BeginMode2D(cam);
@@ -52,6 +68,10 @@ int main() {
             for (auto& a : particles) {
                 DrawCircle(a.pos.x, a.pos.y, a.radius, a.color);
             }
+
+            int fps = GetFPS();
+            string text = std::format("FPS: {}\nparticles count: {}\niteration: {}", fps, particles_count, iteration);
+            DrawText(text.c_str(), 10, 10, 20, WHITE);
         }
         EndMode2D();
 
@@ -61,10 +81,12 @@ int main() {
 
         if (IsKeyPressed(KEY_W)) {
             do_physics();
+            iteration++;
         }
 
         if (!isPaused) {
             do_physics();
+            iteration++;
         }
 
         EndDrawing();
@@ -80,11 +102,10 @@ void do_physics() {
         c.resolve();
     }
  
-    for (auto& a : particles) {
-        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
-        a.apply_force({ 0.f, 9.81f*FRAME_TIME});
-        a.step_physics();
-        a.process_walls(width, height);
+    for (auto& p : particles) {
+        p.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        p.step_physics();
+        p.process_walls(width, height);
     }
     
     for (size_t i = 0; i < particles.size(); i++) {

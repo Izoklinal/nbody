@@ -11,7 +11,7 @@ void DS_Damp::generate(std::vector<Particle> *particles, std::vector<Constraint>
         p1.color = RED;
         p1.mass = 1;
         p1.radius = radius;
-        p1.apply_force({5, 0});
+        p1.apply_force({20, 1});
         particles->push_back(p1);
 
         Particle p2{0};

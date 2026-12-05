@@ -1,4 +1,5 @@
 #include "../include/particle.hpp"
+#include "../include/globals.hpp"
 
 #define E 1.0f
 
@@ -40,14 +41,17 @@ void Particle::step_physics() {
 
 void Particle::process_walls(int width, int height) {
     if (this->pos.y + this->radius >= height) {
-        this->pos -= this->vel;
-        float distance = height - (this->pos.y + this->radius);
-        float path_before = (this->vel.normalized() * distance).magnitude();
-        float whole_path = this->vel.magnitude();
-        float t = path_before / whole_path;
-        this->pos.lerp(this->vel, t);
+        // this->pos -= this->vel;
+        // float distance = height - (this->pos.y + this->radius);
+        // float path_before = (this->vel.normalized() * distance).magnitude();
+        // float whole_path = this->vel.magnitude();
+        // float t = path_before / whole_path;
+        // this->pos.lerp(this->vel, t);
+        // this->vel.y *= -1;
+        // this->pos.lerp(this->vel, (1 - t));
+
         this->vel.y *= -1;
-        this->pos.lerp(this->vel, (1 - t));
+        this->pos.y = height - this->radius;
     }
 
     if (this->pos.y - this->radius <= 0) {
@@ -106,5 +110,6 @@ bool Particle::resolve_collision(Particle *p_a, Particle *p_b) {
 
     p_a->pos.lerp(p_a->vel, (1 - t));
     p_b->pos.lerp(p_b->vel, (1 - t));
+
     return true;
 }
