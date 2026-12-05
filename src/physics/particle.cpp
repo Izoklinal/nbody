@@ -39,6 +39,12 @@ void Particle::step_physics() {
     clear_frame_physics();
 }
 
+/*
+I need to rewrite this function from scratch, 'cause right now you're
+losing the momentum and it's definitly not good.
+The commented code is the version, where I thought, that I solved the problem,
+but in reality it only created null sutiation, which collapses the whole simulation
+*/
 void Particle::process_walls(int width, int height) {
     if (this->pos.y + this->radius >= height) {
         // this->pos -= this->vel;
@@ -70,18 +76,37 @@ void Particle::process_walls(int width, int height) {
     }
 }
 
+/*
+So, the current version of this function is ass. I absolutely must rewrite it
+with better variable names and better handling the null sutiations,
+'cause right now the two particles literally can be in the same place and have the same velocity
+and it's terribly wrong
+
+also, start writing comments, bro. 'Cause it's very easy to forget everything
+*/
 bool Particle::resolve_collision(Particle *p_a, Particle *p_b) {
     float distance = p_a->pos.distance(p_b->pos);
     float r = p_a->radius + p_b->radius;
     if (distance > r) return false;
 
+    vec2<float> a_pos_saved = p_a->pos;
+    vec2<float> b_pos_saved = p_b->pos;
+    
     // finding position of collision
     p_a->pos -= p_a->vel;
     p_b->pos -= p_b->vel;
-
+    
     vec2<float> ab = p_b->pos - p_a->pos;
+    vec2<float> ab_norm = ab.normalized();
     vec2<float> d_vel = p_b->vel - p_a->vel;
 
+    float ab_vel_dot = vec2<float>::dot(ab_norm, d_vel);
+    if (ab_vel_dot >= 0 || std::isnan(ab_vel_dot)) {
+        p_a->pos += p_a->vel;
+        p_b->pos += p_b->vel;
+        return false;
+    }
+    
     float a = d_vel.x*d_vel.x + d_vel.y*d_vel.y;
     float b = 2*(ab.x*d_vel.x + ab.y*d_vel.y);
     float c = ab.x*ab.x + ab.y*ab.y - r*r;
@@ -110,6 +135,10 @@ bool Particle::resolve_collision(Particle *p_a, Particle *p_b) {
 
     p_a->pos.lerp(p_a->vel, (1 - t));
     p_b->pos.lerp(p_b->vel, (1 - t));
+
+    if (std::isnan(p_a->pos.x)) {
+        abort();
+    }
 
     return true;
 }

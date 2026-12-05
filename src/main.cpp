@@ -53,6 +53,7 @@ int main() {
             particles.push_back(p1);
         }
     }
+    particles[0].apply_force({ 10, 10 });
 
     size_t particles_count = particles.size();
     while(!WindowShouldClose()) {
@@ -68,6 +69,8 @@ int main() {
             for (auto& a : particles) {
                 DrawCircle(a.pos.x, a.pos.y, a.radius, a.color);
             }
+
+            DrawRectangle(0, 0, 250, 80, { 0, 0, 0, 150 });
 
             int fps = GetFPS();
             string text = std::format("FPS: {}\nparticles count: {}\niteration: {}", fps, particles_count, iteration);
@@ -103,11 +106,11 @@ void do_physics() {
     }
  
     for (auto& p : particles) {
-        p.apply_force({ 0.f, 9.81f*FRAME_TIME});
+        // p.apply_force({ 0.f, 9.81f*FRAME_TIME});
         p.step_physics();
         p.process_walls(width, height);
     }
-    
+
     for (size_t i = 0; i < particles.size(); i++) {
         Particle *p_a = &particles[i];
         for (size_t j = i + 1; j < particles.size(); j++) {
