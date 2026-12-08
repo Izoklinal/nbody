@@ -12,6 +12,8 @@ public:
     float resilience;
     float damping;
 
+    void draw();
+
     Particle* get_opposite(Particle *p);
     void resolve();
 };

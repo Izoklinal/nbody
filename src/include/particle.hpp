@@ -19,6 +19,8 @@ public:
     Color color;
     Constraint *constraint;
 
+    void draw();
+
     void clear_force();
     void clear_acc();
     void clear_frame_physics();

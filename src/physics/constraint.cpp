@@ -1,6 +1,10 @@
 #include "../include/constraint.hpp"
 #include "../include/particle.hpp"
 
+void Constraint::draw() {
+    DrawLine(this->a->pos.x, this->a->pos.y, this->b->pos.x, this->b->pos.y, RED);
+}
+
 Particle* Constraint::get_opposite(Particle *p) {
     if (p == a) {
         return b;

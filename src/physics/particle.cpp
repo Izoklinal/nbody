@@ -1,7 +1,12 @@
+#include "raylib.h"
 #include "../include/particle.hpp"
 #include "../include/globals.hpp"
 
 #define E 1.0f
+
+void Particle::draw() {
+    DrawCircle(this->pos.x, this->pos.y, this->radius, this->color);
+}
 
 void Particle::clear_force() {
     this->force.null();
