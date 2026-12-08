@@ -33,7 +33,7 @@ Camera2D cam = {0};
 const int width = 16*80;
 const int height = 9*80;
 
-const int cell_size = 20;
+const int cell_size = 10;
 
 vector<Particle> particles{};
 vector<Constraint> constraints{};
@@ -47,8 +47,8 @@ int main() {
     pm.emplace(width, height, cell_size, particles);
 
     float radius = 2;
-    for (float y = 0; y < 50; y++) {
-        for (float x = 0; x < 100; x++) {
+    for (float y = 0; y < 80; y++) {
+        for (float x = 0; x < 130; x++) {
             Particle p1{0};
             p1.pos = { radius*2 + x*radius*4, radius*2 + y*radius*4 };
             p1.color = RED;
@@ -67,18 +67,7 @@ int main() {
         BeginMode2D(cam);
         {
             ClearBackground(BLACK);
-
-            for (size_t x = 0; x < width; x += cell_size)
-            {
-                DrawLine(x, 0, x, height, { 255, 255, 255, 100 });
-            }
             
-            for (size_t y = 0; y < height; y += cell_size)
-            {
-                DrawLine(0, y, width, y, { 255, 255, 255, 100 });
-            }
-            
-
             for (auto& constr : constraints) {
                 constr.draw();
             }
