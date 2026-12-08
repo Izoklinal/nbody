@@ -12,19 +12,58 @@ ParticlesMaster::ParticlesMaster(int screen_width, int screen_height, int cell_s
     }
 }
 
-void ParticlesMaster::clear() {
-    for (auto& p : this->master)
+void ParticlesMaster::clear_process(int start, int end) {
+    for (size_t i = start; i < end; i++)
     {
-        p.clear();
+        this->master[i].clear();
     }
 }
 
-void ParticlesMaster::update() {
-    for (auto& p : this->particles)
-    {
-        int x = p.pos.x / cell_size;
-        int y = p.pos.y / cell_size;
+// we should have thread pool instead of this shit
+void ParticlesMaster::clear() {
+    int size = this->master.size();
+    int middle = size / 2;
 
-        this->master[y*this->width+x].push_back(&p);
+    thread t1 = thread(&ParticlesMaster::clear_process, this, 0, middle);
+    thread t2 = thread(&ParticlesMaster::clear_process, this, middle, size);
+
+    t1.join();
+    t2.join();
+
+    // old version
+    // for (auto& p : this->master)
+    // {
+    //     p.clear();
+    // }
+}
+
+void ParticlesMaster::update_process(int start, int end) {
+    for (size_t i = start; i < end; i++)
+    {
+        int x = particles[i].pos.x / cell_size;
+        int y = particles[i].pos.y / cell_size;
+
+        this->master[y*this->width+x].push_back(&particles[i]);
     }
+}
+
+// we should have thread pool instead of this shit
+void ParticlesMaster::update() {
+    int size = this->particles.size();
+    int middle = size / 2;
+
+    thread t1 = thread(&ParticlesMaster::update_process, this, 0, middle);
+    thread t2 = thread(&ParticlesMaster::update_process, this, middle, size);
+
+    t1.join();
+    t2.join();
+
+    // old version
+    // for (auto& p : this->particles)
+    // {
+    //     int x = p.pos.x / cell_size;
+    //     int y = p.pos.y / cell_size;
+
+    //     this->master[y*this->width+x].push_back(&p);
+    // }
 }
