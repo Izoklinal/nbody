@@ -8,13 +8,16 @@ TODO:
 
 #include <iostream>
 #include <print>
+#include <optional>
 #include <vector>
+#include <thread>
 #include <string>
 #include <cstdlib>
 #include "raylib.h"
 #include "include/globals.hpp"
 #include "include/vmath.hpp"
 #include "include/particle.hpp"
+#include "include/particles_master.hpp"
 #include "include/constraint.hpp"
 #include "include/datasets/dataset_damp.hpp"
 
@@ -34,47 +37,14 @@ const int cell_size = 20;
 
 vector<Particle> particles{};
 vector<Constraint> constraints{};
-
-vector< vector<Particle*> > particles_master{};
-int pm_x = 0;
-int pm_y = 0;
-int pm_size = 0;
-void init_particles_master() {
-    pm_x = std::ceil((float)width/cell_size);
-    pm_y = std::ceil((float)height/cell_size);
-
-    pm_size = pm_x*pm_y;
-
-    for (size_t i = 0; i < pm_size; i++)
-    {
-        vector<Particle*> p{};
-        particles_master.push_back(p);
-    }
-}
-
-void clear_particles_master() {
-    for (auto& p : particles_master)
-    {
-        p.clear();
-    }
-}
-
-void update_particles_master() {
-    for (auto& p : particles)
-    {
-        int x = p.pos.x / cell_size;
-        int y = p.pos.y / cell_size;
-
-        particles_master[y*pm_x+x].push_back(&p);
-    }
-}
+optional<ParticlesMaster> pm;
 
 int main() {
     InitWindow(width, height, "N-Body in C++");
     SetTargetFPS(60);
     cam.zoom = 1.0f;
     bool isPaused = !true;
-    init_particles_master();
+    pm.emplace(width, height, cell_size, particles);
 
     float radius = 2;
     for (float y = 0; y < 50; y++) {
@@ -89,7 +59,7 @@ int main() {
     }
     particles[0].apply_force({ 10, 10 });
 
-    update_particles_master();
+    pm->update();
 
     size_t particles_count = particles.size();
     while(!WindowShouldClose()) {
@@ -150,6 +120,8 @@ int main() {
 void do_physics() {
     // clear_particles_master();
     // update_particles_master();
+    pm->clear();
+    pm->update();
 
     for (auto& c : constraints) {
         c.resolve();
@@ -169,16 +141,16 @@ void do_physics() {
 
         for (int dx = -1; dx < 1; dx++)
         {
-            int _x = std::clamp(px + dx, 0, pm_x);
+            int _x = std::clamp(px + dx, 0, pm->width);
             for (int dy = -1; dy < 1; dy++)
             {
-                int _y = std::clamp(py + dy, 0, pm_y);
+                int _y = std::clamp(py + dy, 0, pm->height);
 
-                int coord = _y*pm_x+_x;
+                int coord = _y*pm->width+_x;
 
-                for (size_t j = 0; j < particles_master[coord].size(); j++)
+                for (size_t j = 0; j < pm->master[coord].size(); j++)
                 {
-                    Particle *p_b = particles_master[coord][j];
+                    Particle *p_b = pm->master[coord][j];
 
                     if (p_b == p_a) continue;
                     Particle::resolve_collision(p_a, p_b);
