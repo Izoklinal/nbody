@@ -67,3 +67,30 @@ void ParticlesMaster::update() {
     //     this->master[y*this->width+x].push_back(&p);
     // }
 }
+
+void ParticlesMaster::process_collisions() {
+    for (size_t i = 0; i < particles.size(); i++) {
+        Particle *a = &particles[i];
+
+        int px = a->pos.x / cell_size;
+        int py = a->pos.y / cell_size;
+
+        for (int dx = -1; dx < 1; dx++)
+        {
+            int _x = std::clamp(px + dx, 0, this->width);
+            for (int dy = -1; dy < 1; dy++)
+            {
+                int _y = std::clamp(py + dy, 0, this->height);
+
+                int coord = _y*this->width+_x;
+
+                for (size_t j = 0; j < this->master[coord].size(); j++)
+                {
+                    Particle *b = this->master[coord][j];
+                    if (b == a) continue;
+                    Particle::collide(*a, *b);
+                }
+            }
+        }
+    }
+}

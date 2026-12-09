@@ -20,4 +20,5 @@ public:
     ParticlesMaster(int screen_width, int screen_height, int cell_size, vector<Particle>& particles);
     void clear();
     void update();
+    void process_collisions();
 };

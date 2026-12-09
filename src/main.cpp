@@ -1,9 +1,15 @@
 /*
 TODO:
 - Fix the wall collision
-- Come up with hash tables and improve simulation to handle at least 10k particles
 - Fix the velocity problem (sometimes velocity's too big)
-- Fix nan problem in collision resolver
+- Create ThreadPool
+- Use threads to clear and update the pm
+- Use threads to apply_force and process the walls (it's all
+iterative functions, perfect for optimizations)
+- Create Game class, where we will store all the main information, e.g.
+screen size, frame time, pm e.t.c.
+- Add walls, that can be attached to particles. This way we can create
+more complicated structures
 */
 
 #include <iostream>
@@ -107,8 +113,6 @@ int main() {
 }
 
 void do_physics() {
-    // clear_particles_master();
-    // update_particles_master();
     pm->clear();
     pm->update();
 
@@ -122,30 +126,5 @@ void do_physics() {
         p.process_walls(width, height);
     }
 
-    for (size_t i = 0; i < particles.size(); i++) {
-        Particle *p_a = &particles[i];
-
-        int px = p_a->pos.x / cell_size;
-        int py = p_a->pos.y / cell_size;
-
-        for (int dx = -1; dx < 1; dx++)
-        {
-            int _x = std::clamp(px + dx, 0, pm->width);
-            for (int dy = -1; dy < 1; dy++)
-            {
-                int _y = std::clamp(py + dy, 0, pm->height);
-
-                int coord = _y*pm->width+_x;
-
-                for (size_t j = 0; j < pm->master[coord].size(); j++)
-                {
-                    Particle *p_b = pm->master[coord][j];
-
-                    if (p_b == p_a) continue;
-                    Particle::collide(*p_a, *p_b);
-                    // Particle::resolve_collision(p_a, p_b);
-                }
-            }
-        }
-    }
+    pm->process_collisions();
 }

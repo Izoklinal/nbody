@@ -34,6 +34,5 @@ public:
     void step_physics();
     void process_walls(int width, int height);
 
-    static bool resolve_collision(Particle *p_a, Particle *p_b);
     static bool collide(Particle& a, Particle& b);
 };
