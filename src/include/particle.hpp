@@ -9,6 +9,8 @@ using namespace vmath;
 class Constraint;
 
 class Particle {
+private:
+    static float collided_at(vec2<float> ab, vec2<float> d_vel, float r);
 public:
     vec2<float> pos;
     vec2<float> acc;
@@ -33,4 +35,5 @@ public:
     void process_walls(int width, int height);
 
     static bool resolve_collision(Particle *p_a, Particle *p_b);
+    static bool collide(Particle& a, Particle& b);
 };

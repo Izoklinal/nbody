@@ -148,7 +148,7 @@ bool Particle::resolve_collision(Particle *p_a, Particle *p_b) {
     return true;
 }
 
-float collided_at(vec2<float> ab, vec2<float> d_vel, float r) {
+float Particle::collided_at(vec2<float> ab, vec2<float> d_vel, float r) {
     float a = d_vel.x*d_vel.x + d_vel.y*d_vel.y;
     float b = 2*(ab.x*d_vel.x + ab.y*d_vel.y);
     float c = ab.x*ab.x + ab.y*ab.y - r*r;
@@ -156,20 +156,18 @@ float collided_at(vec2<float> ab, vec2<float> d_vel, float r) {
     float d = b*b - 4*a*c;
     float d_sqrt = sqrt(d);
 
-    float t1 = (-b - d_sqrt) / (2*a); 
-    float t2 = (-b + d_sqrt) / (2*a); 
-
-    // should double-check this part, 'cause I think it can
-    // cause problems
-    float t = t1;
-    if (t < 0 || t > 1) {
-        t = t2;
+    float t = (-b - d_sqrt) / (2*a); 
+    if (t > 0 && t < 1) {
+        return t;
     }
-
-    return t;
+    t = (-b + d_sqrt) / (2*a); 
+    if (t > 0 && t < 1) {
+        return t;
+    }
+    return std::nanf("");
 }
 
-bool collide(Particle& a, Particle& b) {
+bool Particle::collide(Particle& a, Particle& b) {
     // This approach definitly have problems,
     // because we iterating and changing every particle
     // sequentially, not simulatniously.
@@ -182,9 +180,10 @@ bool collide(Particle& a, Particle& b) {
     vec2<float> ab = b.pos - a.pos;
     vec2<float> ab_norm = ab.normalized();
     vec2<float> d_vel = b.vel - a.vel;
-
-    // Assuming, that the result won't be nan
-    if (vec2<float>::dot(ab_norm, d_vel) > 0) {
+    // Come up with better name
+    float v_rel = vec2<float>::dot(ab_norm, d_vel);
+    
+    if (v_rel >= 0 || std::isnan(v_rel)) {
         a.pos += a.vel;
         b.pos += b.vel;
         return false;
@@ -192,7 +191,23 @@ bool collide(Particle& a, Particle& b) {
 
     float r = a.radius + b.radius;
     float t = collided_at(ab, d_vel, r);
+    if (std::isnan(t)) {
+        a.pos += a.vel;
+        b.pos += b.vel;
+        return false;
+    }
 
     a.pos.lerp(a.vel, t);
     b.pos.lerp(b.vel, t);
+
+    // Collision
+    float momentum = (-(1+E)*v_rel)/(1/a.mass + 1/b.mass);
+
+    a.vel -= ab_norm * (momentum / a.mass);
+    b.vel += ab_norm * (momentum / b.mass);
+    
+    a.pos.lerp(a.vel, (1 - t));
+    b.pos.lerp(b.vel, (1 - t));
+
+    return true;
 }

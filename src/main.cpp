@@ -142,17 +142,10 @@ void do_physics() {
                     Particle *p_b = pm->master[coord][j];
 
                     if (p_b == p_a) continue;
-                    Particle::resolve_collision(p_a, p_b);
+                    Particle::collide(*p_a, *p_b);
+                    // Particle::resolve_collision(p_a, p_b);
                 }
             }
         }
     }
-    
-    // for (size_t i = 0; i < particles.size(); i++) {
-    //     Particle *p_a = &particles[i];
-    //     for (size_t j = i + 1; j < particles.size(); j++) {
-    //         Particle *p_b = &particles[j];
-    //         Particle::resolve_collision(p_a, p_b);
-    //     }
-    // }
 }
