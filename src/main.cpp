@@ -15,16 +15,23 @@ more complicated structures
 #include <iostream>
 #include <print>
 #include <optional>
-#include <vector>
-#include <thread>
 #include <string>
 #include <cstdlib>
+
+#include <vector>
+#include <functional>
+#include <queue>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+
 #include "raylib.h"
 #include "include/globals.hpp"
 #include "include/vmath.hpp"
 #include "include/particle.hpp"
 #include "include/particles_master.hpp"
 #include "include/constraint.hpp"
+#include "include/thread_pool.hpp"
 #include "include/datasets/dataset_damp.hpp"
 
 using namespace vmath;
@@ -50,7 +57,8 @@ int main() {
     SetTargetFPS(60);
     cam.zoom = 1.0f;
     bool isPaused = !true;
-    pm.emplace(width, height, cell_size, particles);
+    ThreadPool pool(2);
+    pm.emplace(pool, width, height, cell_size, particles);
 
     float radius = 2;
     for (float y = 0; y < 80; y++) {

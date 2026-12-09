@@ -1,6 +1,6 @@
 #include "../include/particles_master.hpp"
 
-ParticlesMaster::ParticlesMaster(int screen_width, int screen_height, int cell_size, vector<Particle>& particles) : particles(particles) {
+ParticlesMaster::ParticlesMaster(ThreadPool& pool, int screen_width, int screen_height, int cell_size, vector<Particle>& particles) : particles(particles), pool(pool) {
     this->cell_size = cell_size;
     this->width  = std::ceil((float)screen_width/this->cell_size);
     this->height = std::ceil((float)screen_height/this->cell_size);
@@ -21,20 +21,18 @@ void ParticlesMaster::clear_process(int start, int end) {
 
 // we should have thread pool instead of this shit
 void ParticlesMaster::clear() {
-    int size = this->master.size();
-    int middle = size / 2;
+    int end = this->master.size();
+    int middle = end / 2;
 
-    thread t1 = thread(&ParticlesMaster::clear_process, this, 0, middle);
-    thread t2 = thread(&ParticlesMaster::clear_process, this, middle, size);
+    pool.enqueue([this, middle]() {
+        clear_process(0, middle);
+    });
 
-    t1.join();
-    t2.join();
+    pool.enqueue([this, middle, end]() {
+        clear_process(middle, end);
+    });
 
-    // old version
-    // for (auto& p : this->master)
-    // {
-    //     p.clear();
-    // }
+    pool.when_all();
 }
 
 void ParticlesMaster::update_process(int start, int end) {
@@ -49,14 +47,18 @@ void ParticlesMaster::update_process(int start, int end) {
 
 // we should have thread pool instead of this shit
 void ParticlesMaster::update() {
-    int size = this->particles.size();
-    int middle = size / 2;
+    int end = this->particles.size();
+    int middle = end / 2;
 
-    thread t1 = thread(&ParticlesMaster::update_process, this, 0, middle);
-    thread t2 = thread(&ParticlesMaster::update_process, this, middle, size);
+    pool.enqueue([this, middle]() {
+        update_process(0, middle);
+    });
 
-    t1.join();
-    t2.join();
+    pool.enqueue([this, middle, end]() {
+        update_process(middle, end);
+    });
+
+    pool.when_all();
 
     // old version
     // for (auto& p : this->particles)

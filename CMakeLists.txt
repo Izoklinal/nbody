@@ -20,6 +20,7 @@ add_executable(nbody
     src/include/datasets/dataset_damp.hpp
     src/include/particles_master.hpp
     src/game/particles_master.cpp
+    src/include/thread_pool.hpp
 )
 
 target_link_libraries(nbody PRIVATE 
