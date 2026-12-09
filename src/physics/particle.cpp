@@ -147,3 +147,52 @@ bool Particle::resolve_collision(Particle *p_a, Particle *p_b) {
 
     return true;
 }
+
+float collided_at(vec2<float> ab, vec2<float> d_vel, float r) {
+    float a = d_vel.x*d_vel.x + d_vel.y*d_vel.y;
+    float b = 2*(ab.x*d_vel.x + ab.y*d_vel.y);
+    float c = ab.x*ab.x + ab.y*ab.y - r*r;
+
+    float d = b*b - 4*a*c;
+    float d_sqrt = sqrt(d);
+
+    float t1 = (-b - d_sqrt) / (2*a); 
+    float t2 = (-b + d_sqrt) / (2*a); 
+
+    // should double-check this part, 'cause I think it can
+    // cause problems
+    float t = t1;
+    if (t < 0 || t > 1) {
+        t = t2;
+    }
+
+    return t;
+}
+
+bool collide(Particle& a, Particle& b) {
+    // This approach definitly have problems,
+    // because we iterating and changing every particle
+    // sequentially, not simulatniously.
+    // Maybe the solution will be to have two arrays
+    // of particles: before frame and at the end of it,
+    // but it will 'cause performance issues
+    a.pos -= a.vel;
+    b.pos -= b.vel;
+
+    vec2<float> ab = b.pos - a.pos;
+    vec2<float> ab_norm = ab.normalized();
+    vec2<float> d_vel = b.vel - a.vel;
+
+    // Assuming, that the result won't be nan
+    if (vec2<float>::dot(ab_norm, d_vel) > 0) {
+        a.pos += a.vel;
+        b.pos += b.vel;
+        return false;
+    }
+
+    float r = a.radius + b.radius;
+    float t = collided_at(ab, d_vel, r);
+
+    a.pos.lerp(a.vel, t);
+    b.pos.lerp(b.vel, t);
+}
