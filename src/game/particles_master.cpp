@@ -47,17 +47,16 @@ void ParticlesMaster::update_process(int start, int end) {
 
 // we should have thread pool instead of this shit
 void ParticlesMaster::update() {
-    int end = this->particles.size();
-    int middle = end / 2;
-
-    pool.enqueue([this, middle]() {
-        update_process(0, middle);
-    });
-
-    pool.enqueue([this, middle, end]() {
-        update_process(middle, end);
-    });
-
+    int batch_size = particles.size() / pool.threads_count;
+    int batch_count = particles.size() / batch_size;
+    
+    for (int i = 0; i < batch_count; i++)
+    {
+        pool.enqueue([this, i, batch_size]() {
+            update_process(i*batch_size, (i+1)*batch_size);
+        });
+    }
+    
     pool.when_all();
 
     // old version

@@ -18,9 +18,9 @@ private:
 public:
     size_t threads_count;
 
-    ThreadPool(size_t thread_count) {
-        this->threads_count = threads_count;
-        for (size_t i = 0; i < thread_count; i++)
+    ThreadPool(size_t tcount) {
+        this->threads_count = tcount;
+        for (size_t i = 0; i < threads_count; i++)
         {
             workers.emplace_back([this]() {
                 while(true) {
