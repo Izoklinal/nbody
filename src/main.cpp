@@ -3,13 +3,13 @@ TODO:
 - Fix the wall collision
 - Fix the velocity problem (sometimes velocity's too big)
 - Create ThreadPool
-- Use threads to clear and update the pm
 - Use threads to apply_force and process the walls (it's all
 iterative functions, perfect for optimizations)
 - Create Game class, where we will store all the main information, e.g.
 screen size, frame time, pm e.t.c.
 - Add walls, that can be attached to particles. This way we can create
 more complicated structures
+- Rewrite process_collision function. Make it in threads
 */
 
 #include <iostream>
@@ -43,8 +43,8 @@ void do_physics();
 
 Camera2D cam = {0};
 
-const int width = 16*80;
-const int height = 9*80;
+const int width = 16*90;
+const int height = 9*90;
 
 const int cell_size = 10;
 
@@ -57,12 +57,12 @@ int main() {
     SetTargetFPS(60);
     cam.zoom = 1.0f;
     bool isPaused = !true;
-    ThreadPool pool(2);
+    ThreadPool pool(8);
     pm.emplace(pool, width, height, cell_size, particles);
 
-    float radius = 2;
-    for (float y = 0; y < 80; y++) {
-        for (float x = 0; x < 130; x++) {
+    float radius = 1;
+    for (float y = 0; y < 100; y++) {
+        for (float x = 0; x < 200; x++) {
             Particle p1{0};
             p1.pos = { radius*2 + x*radius*4, radius*2 + y*radius*4 };
             p1.color = RED;

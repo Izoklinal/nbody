@@ -41,7 +41,7 @@ public:
                         tasks.pop();
                     }
 
-                    // Done the task
+                    // Do the task
                     task();
 
                     // Updating the counter

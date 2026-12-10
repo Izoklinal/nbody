@@ -13,29 +13,29 @@ ParticlesMaster::ParticlesMaster(ThreadPool& pool, int screen_width, int screen_
 }
 
 void ParticlesMaster::clear_process(int start, int end) {
+    end = std::min(end, (int)master.size());
     for (size_t i = start; i < end; i++)
     {
         this->master[i].clear();
     }
 }
 
-// we should have thread pool instead of this shit
 void ParticlesMaster::clear() {
-    int end = this->master.size();
-    int middle = end / 2;
-
-    pool.enqueue([this, middle]() {
-        clear_process(0, middle);
-    });
-
-    pool.enqueue([this, middle, end]() {
-        clear_process(middle, end);
-    });
-
+    int batch_size = master.size() / pool.threads_count;
+    int batch_count = master.size() / batch_size;
+    
+    for (int i = 0; i < batch_count; i++)
+    {
+        pool.enqueue([this, i, batch_size]() {
+            clear_process(i*batch_size, (i+1)*batch_size);
+        });
+    }
+    
     pool.when_all();
 }
 
 void ParticlesMaster::update_process(int start, int end) {
+    end = std::min(end, (int)particles.size());
     for (size_t i = start; i < end; i++)
     {
         int x = particles[i].pos.x / cell_size;
@@ -45,7 +45,6 @@ void ParticlesMaster::update_process(int start, int end) {
     }
 }
 
-// we should have thread pool instead of this shit
 void ParticlesMaster::update() {
     int batch_size = particles.size() / pool.threads_count;
     int batch_count = particles.size() / batch_size;
@@ -58,17 +57,12 @@ void ParticlesMaster::update() {
     }
     
     pool.when_all();
-
-    // old version
-    // for (auto& p : this->particles)
-    // {
-    //     int x = p.pos.x / cell_size;
-    //     int y = p.pos.y / cell_size;
-
-    //     this->master[y*this->width+x].push_back(&p);
-    // }
 }
 
+// Definitly should rewrite this, 'cause right now the biggest 
+// preformance issues comes from this part. Probably should go through
+// master's blocks and not by particles, but I'm not sure how to
+// implement that
 void ParticlesMaster::process_collisions() {
     for (size_t i = 0; i < particles.size(); i++) {
         Particle *a = &particles[i];
